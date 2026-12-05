@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# One word: ./up   -> builds and starts everything, waits until all 4 services are healthy.
+cd "$(dirname "$0")"
+docker compose up -d --build --wait || { echo "Something failed. See: docker compose logs"; exit 1; }
+cat <<'TXT'
+
+  ✅ Everything is up and healthy
+
+  👉 OPEN THIS:  http://localhost:5173        ← the git tutorial (start here)
+  🧩 Demo app    http://localhost:5173/app    ← the task list Ada and Linus build (also a tab in the tutorial)
+  ⚙️  Backend  (Go API)         http://localhost:8080/tasks      (health: http://localhost:8080/health)
+  🗄  Postgres (database)       localhost:5432   user=tasks  password=tasks  db=tasks
+  🔍 Adminer  (DB web viewer)   http://localhost:8081            System=PostgreSQL Server=postgres User=tasks Password=tasks Database=tasks
+
+  Stop:  ./down      Wipe everything:  ./clean
+TXT

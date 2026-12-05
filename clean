@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# One word: ./clean -> stops AND deletes containers, database volume and built images.
+cd "$(dirname "$0")" && docker compose down -v --rmi local --remove-orphans && echo "cleaned: containers, volume and images removed."

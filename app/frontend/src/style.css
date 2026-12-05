@@ -1,0 +1,25 @@
+:root { --bg:#f5f4fa; --panel:#fff; --ink:#1c1b2e; --mut:#66647f; --line:#e2e0ef; --ada:#7c3aed; --linus:#059669; --red:#b91c1c; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d0d17; --panel:#171727; --ink:#edecff; --mut:#9b99bd; --line:#2b2a42; --ada:#a78bfa; --linus:#34d399; --red:#fca5a5; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:640px; margin:0 auto; padding:18px 14px 60px; }
+a { color:var(--ada); }
+.top { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
+.logo { font-weight:800; font-size:18px; letter-spacing:-.02em; text-decoration:none; color:var(--ink); }
+.logo i { font-style:normal; color:var(--ada); } .logo b { color:var(--linus); }
+.tag { font-size:12px; border:1px solid var(--line); border-radius:999px; padding:1px 9px; color:var(--mut); }
+.status { margin-left:auto; font-size:13px; font-weight:700; color:var(--mut); }
+.status.ok { color:var(--linus); } .status.bad { color:var(--red); }
+.intro { flex-basis:100%; margin:2px 0 0; font-size:14px; color:var(--mut); }
+.ada { color:var(--ada); } .lin { color:var(--linus); }
+h1 { font-size:26px; margin:.4em 0 .5em; letter-spacing:-.02em; border-bottom:4px solid var(--ada); display:inline-block; }
+form { display:flex; gap:8px; margin:12px 0 18px; }
+form input { flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); font:inherit; }
+button { padding:9px 16px; border:0; border-radius:10px; background:var(--linus); color:#fff; cursor:pointer; font:inherit; font-weight:700; }
+button.x { background:transparent; color:var(--red); padding:2px 8px; font-weight:600; }
+ul { list-style:none; padding:0; margin:0; background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+li { display:flex; justify-content:space-between; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); }
+li:last-child { border-bottom:0; }
+li.done label { text-decoration:line-through; opacity:.55; }

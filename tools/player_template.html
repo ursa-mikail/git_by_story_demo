@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>git-story: learn git with Ada and Linus</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:#f5f4fa;--panel:#fff;--ink:#1c1b2e;--mut:#66647f;--line:#e2e0ef;--ada:#7c3aed;--adaBg:#ede7ff;--lin:#059669;--linBg:#d9f5e9;--red:#dc2626;--amber:#b45309;--amberBg:#fdecc8;--term:#13121d;--termInk:#e9e7ff;--termMut:#8f8cb0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0d17;--panel:#171727;--ink:#edecff;--mut:#9b99bd;--line:#2b2a42;--ada:#a78bfa;--adaBg:#2b2155;--lin:#34d399;--linBg:#0e3a2c;--amber:#fbbf24;--amberBg:#3b2d0a;--term:#0a0a12}}
+:root[data-theme="dark"]{--bg:#0d0d17;--panel:#171727;--ink:#edecff;--mut:#9b99bd;--line:#2b2a42;--ada:#a78bfa;--adaBg:#2b2155;--lin:#34d399;--linBg:#0e3a2c;--amber:#fbbf24;--amberBg:#3b2d0a;--term:#0a0a12}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+code,pre,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:-.02em;font-size:17px}.logo i{font-style:normal;color:var(--ada)}.logo b{color:var(--lin)}
+.tabs{display:flex;gap:4px;margin-left:auto}.tab{border:1px solid var(--line);background:transparent;border-radius:8px;padding:5px 11px}.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chap{display:flex;gap:4px;overflow-x:auto;padding:8px 0 2px}.chap button{flex:0 0 auto;min-width:30px;height:28px;border:1px solid var(--line);border-radius:7px;background:transparent;font-size:12px}
+.chap button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chap button.done{background:var(--adaBg)}
+.bar{height:4px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ada),var(--lin))}
+main{max-width:1280px;margin:0 auto;padding:14px 14px 96px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"script graph" "term graph";gap:14px;align-items:start}
+.script{grid-area:script}.term{grid-area:term}.graphp{grid-area:graph;position:sticky;top:112px;max-height:calc(100vh - 190px);display:flex;flex-direction:column}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"script" "graph" "term"}.graphp{position:static;max-height:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.crumb{font-size:12.5px;color:var(--mut);margin-bottom:6px}
+h1{font-size:25px;line-height:1.2;margin:.2em 0 .4em;letter-spacing:-.02em}h2{font-size:18px;margin:.2em 0 .4em}h3{font-size:14px;margin:1em 0 .3em;color:var(--mut)}
+.speak{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.av{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:19px}
+.av.ada{background:var(--ada)}.av.linus{background:var(--lin)}.av.both{background:linear-gradient(135deg,var(--ada) 50%,var(--lin) 50%);font-size:14px}
+.bub{border-radius:4px 14px 14px 14px;padding:9px 13px;font-size:16.5px;font-weight:600;line-height:1.35;border:2px solid}
+.bub.ada{background:var(--adaBg);border-color:var(--ada)}.bub.linus{background:var(--linBg);border-color:var(--lin)}.bub.both{background:var(--panel);border-color:var(--line)}
+.who{font-size:12px;font-weight:700;margin-bottom:2px}.who.ada{color:var(--ada)}.who.linus{color:var(--lin)}
+.why code,.md code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-size:.9em}
+.md p{margin:.5em 0}.md ul{margin:.4em 0;padding-left:20px}.md table{border-collapse:collapse;font-size:13.5px;margin:.6em 0;display:block;overflow-x:auto}.md td,.md th{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}.md th{background:var(--bg)}
+.md pre{background:var(--term);color:var(--termInk);padding:10px 12px;border-radius:10px;overflow-x:auto;font-size:12.5px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;color:#fff}.chip.ada{background:var(--ada)}.chip.linus{background:var(--lin)}
+.tbar{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px 12px 0 0;color:#fff;font-size:13px;font-weight:700}
+.tbar.ada{background:var(--ada)}.tbar.linus{background:var(--lin)}.tbar.both{background:linear-gradient(90deg,var(--ada),var(--lin))}.tbar span{opacity:.85;font-weight:500}.tbar button{margin-left:auto;border:1px solid #fff8;background:#fff2;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px}
+pre.cmd{margin:0;background:var(--term);color:var(--termInk);padding:11px 14px;font-size:13px;overflow-x:auto;border-radius:0 0 12px 12px;white-space:pre}
+.cm{color:var(--termMut)}.pr{color:#7dd3fc;font-weight:700}
+.out{background:var(--term);color:var(--termInk);padding:10px 14px;font-size:12.5px;overflow-x:auto;border-radius:12px;margin-top:10px;white-space:pre;line-height:1.5}
+.dfc{margin-top:12px;border-radius:12px;overflow:hidden;border:2px solid var(--oc)}
+.dfh{padding:6px 12px;font-size:13px;font-weight:700;color:#fff;background:var(--oc);display:flex;gap:8px;flex-wrap:wrap}.dfh span{font-weight:500;opacity:.92}
+.dfh.both{background:linear-gradient(90deg,var(--ada),var(--lin))}
+.dfb{background:var(--term);color:var(--termInk);font-size:12.5px;overflow-x:auto;padding:6px 0}.dfb div{white-space:pre;padding:0 12px 0 10px;border-left:4px solid transparent;min-height:1.5em}
+.dfb .ad{background:color-mix(in srgb,var(--oc) 34%,transparent);border-left-color:var(--oc);font-weight:600}
+.dfb .de{background:#7f1d1d55;color:#fca5a5;border-left-color:#ef4444;text-decoration:line-through;text-decoration-color:#ef444488}
+.dfb .hk{color:#7dd3fc;opacity:.9}.dfb .mt{color:var(--termMut)}
+.tabs2{display:flex;gap:4px;margin-bottom:8px}.tabs2 button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 4px;font-size:13px;font-weight:600}
+.tabs2 button[aria-selected=true]{color:#fff;border-color:transparent}.tabs2 .ada[aria-selected=true]{background:var(--ada)}.tabs2 .linus[aria-selected=true]{background:var(--lin)}.tabs2 .github[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.gwrap{overflow:auto;flex:1;min-height:200px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.cap{font-size:13px;margin:8px 0 0;padding:8px 11px;border-radius:10px;background:var(--amberBg);max-height:38vh;overflow:auto}.cap b{color:var(--amber)}.cap ul{margin:.2em 0 0;padding-left:18px}
+svg text{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;fill:var(--ink)}svg .sj{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12.5px}svg .hh{fill:var(--mut)}
+@keyframes pulse{0%{r:8;opacity:.9}100%{r:19;opacity:0}}.ring{fill:none;stroke:var(--amber);stroke-width:3;animation:pulse 1.4s ease-out 3}
+@media(prefers-reduced-motion:reduce){.ring{animation:none;r:13;opacity:.8}}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:center}
+.nav button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 18px;font-weight:700}.nav .go{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:150px}.nav .st{font-size:12.5px;color:var(--mut);min-width:70px;text-align:center}
+.row{cursor:pointer;outline:none}.row .hit{fill:transparent}.row:hover .hit{fill:color-mix(in srgb,var(--amber) 14%,transparent)}.row.sel .hit{fill:color-mix(in srgb,var(--amber) 30%,transparent)}.row:focus-visible .hit{stroke:var(--amber);stroke-width:2}
+.insp{position:fixed;left:14px;top:118px;bottom:84px;width:min(640px,calc(100vw - 28px));z-index:40;background:var(--panel);border:3px solid var(--oc);border-radius:16px;box-shadow:0 18px 50px #0007;display:flex;flex-direction:column;overflow:hidden}
+.insp .ih{background:var(--oc);color:#fff;padding:10px 14px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start;font-size:15px}.insp .ih button{border:1px solid #fff9;background:#fff3;color:#fff;border-radius:8px;padding:3px 10px;font-weight:700}
+.insp .ib{overflow:auto;padding:12px 14px}.insp h4{margin:14px 0 6px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.kv{border-collapse:collapse;font-size:14px;width:100%}.kv td{padding:4px 8px 4px 0;vertical-align:top}.kv td:first-child{color:var(--mut);white-space:nowrap;width:86px}
+.lk{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:1px 8px;font-size:12.5px}.insp .fl{font-size:12.5px}.insp pre.msg{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap;font-size:13px}
+.hint{font-size:12.5px;margin:0 0 6px;padding:5px 9px;border-radius:8px;background:var(--bg);border:1px dashed var(--mut)}.doc{margin:12px 0 0;font-size:13px;color:var(--mut)}.doc a{color:var(--ink)}
+@media(max-width:900px){.insp{top:auto;height:72vh;bottom:70px}}
+.cc{margin:6px 0 0;border:1px solid transparent;border-radius:8px;padding:2px 4px}.cc.on{border-color:var(--amber);background:var(--panel)}.cc.nc{opacity:.62}
+.cb{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--term);color:var(--termInk);border-radius:7px;padding:3px 9px;font-size:12px;white-space:pre;overflow:hidden;text-overflow:ellipsis}.cb:hover{border-color:var(--amber)}
+.cc ul{margin:3px 0 2px;padding-left:16px}.cc .nn{font-size:12px;color:var(--mut);margin:2px 0 0 6px}.rp{font-size:11px;font-weight:700;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 5px;white-space:nowrap}.mut{color:var(--mut)}
+.cmdbox{border:2px solid var(--oc);border-radius:10px;overflow:hidden;margin:6px 0 10px}.cbh{background:var(--oc);color:#fff;padding:4px 10px;font-size:12.5px;font-weight:700}.cbh span{font-weight:500;opacity:.92}.cmdbox pre.cmd{border-radius:0;white-space:pre-wrap;word-break:break-word}
+.pv{margin:8px 0 2px}.trl{margin:4px 0;padding-left:18px;font-size:13px}.trl li{margin:4px 0}.trl code{background:var(--term);color:var(--termInk);border-radius:5px;padding:1px 6px}
+.stp{cursor:pointer;outline:none}.stp:hover rect{fill:var(--amber);fill-opacity:.35}.stp:focus-visible rect{stroke-width:3}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.big{text-align:center;padding:30px 10px}.big h1{font-size:32px}.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:18px 0;text-align:left}.how div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}.how b{display:block;margin-bottom:3px}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:14px}.ba{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ba h4{margin:0 0 4px;font-size:12px;color:var(--mut)}.ba .gwrap{min-height:0}
+table.lib{width:100%;border-collapse:collapse;font-size:14px}.lib td,.lib th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}.lib button{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:2px 9px;font-size:12.5px;white-space:nowrap}
+input.q{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);margin:6px 0 10px;font:inherit}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="logo"><i>git</i>-<b>story</b></div><span class="mono" style="font-size:12px;color:var(--mut)" id="crumb"></span>
+<div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="story">Story</button><button class="tab" role="tab" data-tab="ops">Branching diagrams</button><button class="tab" role="tab" data-tab="cmds">All commands</button><button class="tab" role="tab" data-tab="app">Demo app</button></div></div>
+<div class="chap" id="chap"></div><div class="bar"><i id="prog"></i></div></header>
+<main id="app"></main><div id="insp"></div>
+<div class="nav" id="nav"><button data-a="prev">&larr; Back</button><div class="st" id="st"></div><button class="go" data-a="next">Next &rarr;</button><button data-a="play" id="play" title="Auto-play">&#9654;</button></div>
+<script>
+const D=__DATA__;
+const C=D.commits,WHO={ada:{n:"Ada",role:"frontend dev",i:"A"},linus:{n:"Linus",role:"backend dev",i:"L"},both:{n:"Ada & Linus",role:"together",i:"A+L"}};
+const REPO={ada:"Ada's laptop",linus:"Linus's laptop",github:"GitHub (the shared server)"};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const inl=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>");
+function md(t){const L=t.split("\n");let h="",i=0;while(i<L.length){const l=L[i];
+ if(l.startsWith("```")){let b=[];i++;while(i<L.length&&!L[i].startsWith("```"))b.push(L[i++]);i++;h+="<pre>"+esc(b.join("\n"))+"</pre>";continue}
+ if(l.startsWith("|")){let r=[];while(i<L.length&&L[i].startsWith("|"))r.push(L[i++]);r=r.filter(x=>!/^\|[\s:|-]+\|?$/.test(x));h+="<table>"+r.map((x,k)=>"<tr>"+x.replace(/^\||\|$/g,"").split("|").map(c=>`<${k?"td":"th"}>${inl(c.trim())}</${k?"td":"th"}>`).join("")+"</tr>").join("")+"</table>";continue}
+ if(/^[-*] /.test(l)){let r=[];while(i<L.length&&/^[-*] /.test(L[i]))r.push(L[i++].slice(2));h+="<ul>"+r.map(x=>"<li>"+inl(x)+"</li>").join("")+"</ul>";continue}
+ if(l.trim()){let r=[];while(i<L.length&&L[i].trim()&&!/^(```|\||[-*] )/.test(L[i]))r.push(L[i++]);h+="<p>"+inl(r.join(" "))+"</p>";continue}i++}return h}
+/* frames: welcome, then per chapter an intro + its steps, then end */
+const F=[{t:"welcome"}];D.chapters.forEach(ch=>{F.push({t:"intro",ch});ch.steps.forEach((s,i)=>F.push({t:"step",ch,s,i:i+1}))});F.push({t:"end"});
+let lastSnap={ada:null,linus:null,github:null},runK=-1;const FK={};
+F.forEach((f,fi)=>{if(f.t==="step"){f.prev=lastSnap;let cur=Object.assign({},lastSnap);f.k0=runK;
+ f.s.log.forEach((e,j)=>{e.pv=cur;cur=Object.assign({},cur);for(const r in e.sn)cur[r]=e.sn[r];e.S=cur;runK=e.k;FK[e.k]=[fi,j]});
+ f.k1=runK;f.s.snap=cur;lastSnap=cur;f.snap=cur}else{f.prev=null;f.snap=lastSnap;f.k0=f.k1=runK}});
+const SH={ada:"🟣 Ada's laptop",linus:"🟢 Linus's laptop",github:"☁ GitHub"};
+let sel=null,selS=null,idx=0,tab="story",gt=null,timer=null,cs=-1;   // cs = which command of the step is selected (-1 = the whole step)
+/* ---------- the commit-graph renderer (used live and in the gallery) ---------- */
+function drawGraph(sn,Ct,prev,opts){opts=opts||{};
+ if(!sn)return '<p style="padding:16px;color:var(--mut)">This repository does not exist yet at this point of the story.</p>';
+ const RH=opts.rh||30,LW=22,lanes=[],pos={};
+ sn.o.forEach((id,row)=>{let li=lanes.indexOf(id);if(li<0){li=lanes.indexOf(null);if(li<0)li=lanes.length}lanes[li]=id;
+  lanes.forEach((x,k)=>{if(x===id&&k!==li)lanes[k]=null});const ps=Ct[id].p;lanes[li]=ps.length?ps[0]:null;
+  for(let k=1;k<ps.length;k++)if(lanes.indexOf(ps[k])<0){let f=lanes.indexOf(null);if(f<0)f=lanes.length;lanes[f]=ps[k]}pos[id]={row,lane:li}});
+ const NL=Math.max(1,...Object.values(pos).map(p=>p.lane+1)),x0=14+NL*LW+8,X=id=>14+pos[id].lane*LW+8,Y=id=>18+pos[id].row*RH;
+ const pv=prev?new Set(prev.o):null,ghosts=new Set(sn.g||[]),refs={},stB={},pst=new Set(((prev&&prev.st)||[]).map(e=>e[0]));
+ (sn.st||[]).forEach(e=>{(stB[e[1]]=stB[e[1]]||[]).push(e)});
+ (sn.r||[]).forEach(([n,id,k])=>(refs[id]=refs[id]||[]).push({n,k,head:sn.h&&k==="b"&&sn.h[0]===n}));
+ if(sn.h&&!sn.h[0])(refs[sn.h[1]]=refs[sn.h[1]]||[]).push({n:"HEAD",k:"h",head:1});
+ let e="",nd="",lb="",W=x0+300;
+ sn.o.forEach(id=>{Ct[id].p.forEach(p=>{if(!pos[p])return;const a=pos[id],b=pos[p],g=ghosts.has(id);
+  e+=a.lane===b.lane?`<path d="M${X(id)} ${Y(id)}V${Y(p)}"`:`<path d="M${X(id)} ${Y(id)}C${X(id)} ${Y(id)+RH*.7} ${X(p)} ${Y(p)-RH*.7} ${X(p)} ${Y(p)}"`;
+  e+=` fill="none" stroke="var(--mut)" stroke-width="1.8" ${g?'stroke-dasharray="3 3" opacity=".45"':'opacity=".8"'}/>`})});
+ sn.o.forEach(id=>{let R="";const c=Ct[id],x=X(id),y=Y(id),g=ghosts.has(id),nw=pv&&!pv.has(id)&&!g,col=c.a==="a"?"var(--ada)":c.a==="l"?"var(--lin)":"var(--mut)",mg=c.p.length>1,L=c.a==="a"?"A":c.a==="l"?"L":"?";
+  R+=`<g ${g?'opacity=".5"':""}>${nw?`<circle class="ring" cx="${x}" cy="${y}" r="8"/>`:""}<circle cx="${x}" cy="${y}" r="9" fill="${g?"var(--panel)":col}" stroke="${col}" stroke-width="2.5" ${g?'stroke-dasharray="3 2"':""}/>${mg?`<circle cx="${x}" cy="${y}" r="4.5" fill="none" stroke="#fff" stroke-width="1.6"/>`:`<text x="${x}" y="${y+3.6}" text-anchor="middle" style="fill:${g?col:"#fff"};font-weight:800;font-size:10px">${L}</text>`}</g>`;
+  let tx=x0;if(c.h&&!opts.nohash){R+=`<text x="${tx}" y="${y+4}" class="hh">${c.h}</text>`;tx+=62}
+  (refs[id]||[]).sort((p,q)=>(q.head?1:0)-(p.head?1:0)).forEach(r=>{const t=(r.head&&r.k!=="h"?"HEAD → ":"")+(r.k==="t"?"🏷 ":"")+r.n,w=t.length*6.6+14,st=r.head?"var(--red)":r.k==="r"?"var(--mut)":r.k==="t"?"var(--amber)":"var(--ink)";
+   R+=`<rect x="${tx}" y="${y-9}" width="${w}" height="18" rx="9" fill="${r.head?"var(--red)":r.k==="t"?"var(--amberBg)":"var(--panel)"}" stroke="${st}" ${r.k==="r"?'stroke-dasharray="3 2"':""}/><text x="${tx+7}" y="${y+4}" style="fill:${r.head?"#fff":"var(--ink)"};font-weight:700">${esc(t)}</text>`;tx+=w+5});
+  (stB[id]||[]).forEach(([sid,b,nm])=>{const nw2=prev&&!pst.has(sid),t=(nw2?"● NEW ":"")+"📦 "+nm,w=t.length*6.6+16;
+   R+=`<g class="stp" data-s="${sid}" tabindex="0" role="button" aria-label="Stash entry ${esc(nm)}"><title>${esc(D.stashes[sid].s)}</title><rect x="${tx}" y="${y-9}" width="${w}" height="18" rx="3" fill="var(--amberBg)" stroke="var(--amber)" stroke-width="${nw2?2.5:1.5}" stroke-dasharray="4 2"/><text x="${tx+8}" y="${y+4}" style="font-weight:700">${esc(t)}</text></g>`;tx+=w+5});
+  const sj=c.s.length>44?c.s.slice(0,43)+"…":c.s,note=(g?"  ← no branch points here now":""),pre=nw?"● NEW  ":"";
+  if(sj||note||pre)R+=`<text x="${tx}" y="${y+4}" class="sj" ${g?'opacity=".6"':""}>${esc(pre+sj+note)}</text>`;W=Math.max(W,tx+(pre+sj+note).length*6.6+20);nd+=opts.nocl?R:`<g class="row${opts.sel===id?" sel":""}" data-c="${id}" tabindex="0" role="button" aria-label="Commit ${c.h}: ${esc(c.s)}"><rect class="hit" x="0" y="${y-RH/2}" width="100%" height="${RH}"/>${R}</g>`});
+ return `<svg width="${W}" height="${22+sn.o.length*RH}" role="img" aria-label="commit graph">${e}${nd}${lb}</svg>`}
+const oneLine=t=>{const l=t.split("\n");return l.length>1?l[0]+"  …":t};
+function cmdRow(en,j,on){const m=D.cmds[en.k],none=!en.ch.length,git=/\bgit\b/.test(m.c);
+ const rows=en.ch.map(x=>`<li><span class="rp">${SH[x[0]]}</span> ${inl(x[1])}</li>`).join("");
+ return `<div class="cc${on?" on":""}${none?" nc":""}"><button class="cb mono" data-cs="${j}" title="${esc(m.c)}">$ ${esc(oneLine(m.c))}${en.x?"   ← fails on purpose":""}</button>${none?`<div class="nn">${git?"nothing on the diagram moved (staging area, working folder or read-only)":"not a git command: the diagram is unchanged"}</div>`:`<ul>${rows}</ul>`}</div>`}
+function changesBox(f,e){const L=f.s.log;
+ if(e){const n=L.length;return `<div class="cap"><b>This one command did this to the diagram</b> <span class="mut">(its nodes pulse in the graph)</span>${cmdRow(e,cs,true)}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="lk" data-cs="${cs-1}" ${cs<1?"disabled":""}>◀ previous command</button><button class="lk" data-cs="${cs+1}" ${cs>=n-1?"disabled":""}>next command ▶</button><button class="lk" data-cs="-1">whole step</button></div></div>`}
+ return `<div class="cap"><b>What each command did to the diagram</b> <span class="mut">· click a command to see only its effect</span>${L.map((en,j)=>cmdRow(en,j,false)).join("")}</div>`}
+/* ---------- terminal and diffs ---------- */
+function cmdHtml(t){return esc(t).split("\n").map(l=>/^\s*#/.test(l)?`<span class="cm">${l}</span>`:l.replace(/(\s#\s.*)$/,'<span class="cm">$1</span>')).join("\n")}
+function diffHtml(txt){return txt.split("\n").map(l=>{let c="";if(/^(\+\+\+|---|diff |index |new file|deleted file|similarity|rename )/.test(l))c="mt";else if(l[0]==="+")c="ad";else if(l[0]==="-")c="de";else if(l.startsWith("@@"))c="hk";return`<div class="${c}">${esc(l)||" "}</div>`}).join("")}
+const OWN=k=>k==="ada"?{c:"var(--ada)",l:"🟣 Ada's code",s:"Ada's"}:k==="linus"?{c:"var(--lin)",l:"🟢 Linus's code",s:"Linus's"}:{c:"var(--ink)",l:"🟣🟢 Both people's code (above ======= is Linus's, below is Ada's)",s:"their"};
+function segs(s){return s.segs.map(g=>{if(g[0]==="t")return `<div class="out mono">${esc(g[1]).replace(/^\$ (.*)$/gm,'<span class="pr">$ $1</span>')}</div>`;
+ if(g[0]==="d"){const o=OWN(s.code_by);return `<div class="dfc" style="--oc:${o.c}"><div class="dfh ${s.code_by==="both"?"both":""}">${o.l}<span>tinted lines = added by ${o.s} code · red struck lines = removed</span></div><div class="dfb mono">${diffHtml(g[2])}</div></div>`}
+ const ad=g[2]==="Ada",o=OWN(ad?"ada":"linus");return `<div class="dfc" style="--oc:${o.c}"><div class="dfh">${ad?"🟣":"🟢"} ${g[2]} submitted commit <code>${g[1]}</code><span>“${esc(g[3])}”</span></div><div class="dfb mono">${diffHtml(g[4])}</div></div>`}).join("")}
+function curRepo(){const f=F[idx];return gt||(f.t==="step"?f.s.focus:"ada")}
+function curK(){const f=F[idx];return f.t==="step"&&cs>=0?f.s.log[cs].k:f.k1}
+function cmdBlock(k,pid,sid){const m=D.cmds[k],w=WHO[m.w],oc=m.w==="ada"?"var(--ada)":m.w==="linus"?"var(--lin)":"var(--ink)";
+ return `<div class="cmdbox" style="--oc:${oc}"><div class="cbh">${m.w==="ada"?"🟣":m.w==="linus"?"🟢":"🟣🟢"} ${w.n} typed this <span>in ${esc(m.d||"the sandbox")} · Chapter ${m.n}, step ${m.i}</span></div><pre class="cmd mono">${esc(m.c)}</pre><div style="padding:6px 10px;background:var(--panel)"><button class="lk" data-jk="${k}"${pid!=null?` data-pid="${pid}"`:""}${sid!=null?` data-psid="${sid}"`:""}>▶ show this command in the story</button></div></div>`}
+function trItem(x,pid,sid,how){const m=D.cmds[x[1]],late=x[1]>curK()?` <i class="mut">(later in the story)</i>`:"";
+ return `<li><b>${SH[x[0]]}</b> ${how} <code class="mono">${esc(oneLine(m.c))}</code> <span class="mut">Ch ${m.n} · step ${m.i}</span> <button class="lk" data-jk="${x[1]}" data-pid="${pid}">▶ show</button>${late}</li>`}
+function prov(id){const c=C[id],o=c.o,tr=c.tr||[],gn=c.gn||[],here=curRepo();let h="<h4>Which command put this commit on the graph</h4>";
+ if(o)h+=`<p class="pv"><b>Created in ${SH[o[0]]} by exactly this command line:</b></p>${cmdBlock(o[1],id)}`;
+ const ar=o&&o[0]!==here?tr.find(x=>x[0]===here):null;
+ if(ar)h+=`<p class="pv"><b>How it got into ${SH[here]}</b> (the repo you are looking at):</p>${cmdBlock(ar[1],id)}`;
+ if(tr.length)h+=`<p class="pv"><b>Where else this exact commit exists, and the command that copied it there:</b></p><ul class="trl">${tr.map(x=>trItem(x,id,null,"←")).join("")}</ul>`;
+ else h+=`<p class="pv mut">It has not been copied to any other repo (it exists only in ${o?SH[o[0]]:"one repo"}).</p>`;
+ if(gn.length)h+=`<p class="pv"><b>Left behind (dashed) by:</b></p><ul class="trl">${gn.map(x=>trItem(x,id,null,"in")).join("")}</ul>`;
+ return h}
+function inspectStash(sid){const s=D.stashes[sid],oc="var(--amber)";
+ return `<div class="insp" style="--oc:${oc}" role="dialog" aria-label="Stash details"><div class="ih"><div><b>📦 Stash entry</b><br><span class="mono">${s.h}</span> · ${esc(s.s)}</div><button data-x="1" aria-label="Close">✕ close</button></div><div class="ib">
+ <h4>Which command put this on the shelf</h4><p class="pv"><b>Created in ${SH[s.o[0]]} by exactly this command line:</b></p>${cmdBlock(s.o[1],null,sid)}
+ ${s.e?`<p class="pv"><b>Taken off the shelf by:</b></p>${cmdBlock(s.e[1],null,sid)}`:`<p class="pv mut">Still on the shelf at the end of the story.</p>`}
+ <table class="kv"><tr><td>Made on</td><td><button class="lk mono" data-c="${s.b}">${C[s.b].h}</button> ${esc(C[s.b].s)}</td></tr></table>
+ <h4>Files (${s.fl.length})</h4><div class="mono fl">${s.fl.map(esc).join("<br>")||"–"}</div>
+ <h4>The shelved changes</h4><div class="dfc" style="--oc:${oc}"><div class="dfh">📦 shelved work<span>tinted = added · struck red = removed</span></div><div class="dfb mono">${diffHtml(s.f||"(no file changes)")}</div></div></div></div>`}
+function inspect(id){const c=C[id];if(!c)return"";const ad=c.a==="a",lin=c.a==="l",who=ad?"Ada":lin?"Linus":c.au,col=ad?"var(--ada)":lin?"var(--lin)":"var(--ink)",em=ad?"🟣":lin?"🟢":"⚪",mg=c.p.length>1;
+ return `<div class="insp" style="--oc:${col}" role="dialog" aria-label="Commit details"><div class="ih"><div><b>${em} ${esc(who)} wrote this ${mg?"merge ":""}commit</b><br><span class="mono">${c.h}</span> · ${esc(c.s)}</div><button data-x="1" aria-label="Close">✕ close</button></div><div class="ib">
+ ${prov(id)}
+ <h4>About the commit</h4><table class="kv"><tr><td>Author</td><td><b style="color:${col}">${em} ${esc(c.au)}</b> wrote the change</td></tr><tr><td>Committer</td><td>${esc(c.cm)}${c.au===c.cm?"":" applied it (cherry-pick, rebase and squash keep the original author)"}</td></tr>
+ <tr><td>Parents</td><td>${c.p.length?c.p.map(p=>`<button class="lk mono" data-c="${p}">${C[p].h}</button>`).join(" "):"none: this is the very first commit"}${mg?" &larr; two parents = a merge commit":""}</td></tr></table>
+ ${c.b?`<pre class="msg">${esc(c.b)}</pre>`:""}<h4>Files (${c.fl.length})</h4><div class="mono fl">${c.fl.map(esc).join("<br>")||"–"}</div>
+ <h4>${mg?"What this merge brought into its first parent":"The exact change"}</h4><div class="dfc" style="--oc:${col}"><div class="dfh">${em} ${esc(who)}'s code<span>tinted = added · struck red = removed</span></div><div class="dfb mono">${diffHtml(c.f||"(no file changes)")}</div></div></div></div>`}
+function pickS(sid){sel=null;selS=sid;document.querySelectorAll(".row").forEach(r=>r.classList.remove("sel"));document.getElementById("insp").innerHTML=sid==null?"":inspectStash(sid)}
+function bestRepo(e,cur){const sc={};e.ch.forEach(x=>{sc[x[0]]=Math.max(sc[x[0]]||0,/new commit|copied in|stash entry/.test(x[1])?2:1)});const m=Math.max(0,...Object.values(sc));
+ if(!m)return cur;if(sc[cur]===m)return cur;return Object.keys(sc).find(r=>sc[r]===m)}
+function selCmd(j){const f=F[idx];if(f.t!=="step")return;const L=f.s.log;if(j<-1||j>=L.length)return;cs=j;
+ if(j>=0)gt=bestRepo(L[j],gt||f.s.focus)
+ const cap=document.querySelector(".cap"),st=cap?cap.scrollTop:0;pick(null);render();const c2=document.querySelector(".cap");if(c2)c2.scrollTop=st}
+function pick(id){sel=id;document.querySelectorAll(".row").forEach(r=>r.classList.toggle("sel",+r.dataset.c===id));document.getElementById("insp").innerHTML=id==null?"":inspect(id)}
+/* ---------- views ---------- */
+function crumb(f){return f.t==="step"?`Chapter ${f.ch.n} · step ${f.i}/${f.ch.steps.length}`:f.t==="intro"?`Chapter ${f.ch.n} intro`:""}
+function welcome(){return `<div class="card big"><h1>Learn git by watching two programmers build an app</h1><p style="max-width:640px;margin:8px auto">Meet <b style="color:var(--ada)">Ada</b> (frontend) and <b style="color:var(--lin)">Linus</b> (backend). Every git command appears because one of them <i>needs</i> it. Click <b>Next</b> and watch.</p>
+<div class="legend" style="justify-content:center"><span class="chip ada">A · Ada's code and commits are PURPLE</span><span class="chip linus">L · Linus's code and commits are GREEN</span></div>
+<div class="how"><div><b>1 · Listen</b>The speech bubble says what the character is thinking. Under it: why that command exists.</div><div><b>2 · Watch the command</b>The terminal bar is purple when Ada types, green when Linus types. Real commands, real output.</div><div><b>3 · See the code</b>Every changed line is tinted with the <i>owner's</i> color, so you always know whose code it is.</div><div><b>4 · Watch the diagram</b>The commit graph on the right changes at every step: new commits pulse, branches appear and vanish, rewritten history turns dashed.</div></div>
+<p style="color:var(--mut)">${D.chapters.reduce((a,c)=>a+c.steps.length,0)} steps · 15 chapters · init, commit, branch, merge, conflicts, push/pull, PRs, rebase, <b>cherry-pick</b>, stash, reset/revert, reflog, tags, bisect, worktree, config.<br>Keyboard: ← → to move. Tabs above: <b>Branching diagrams</b> (before/after of every operation), <b>All commands</b>, and <b>Demo app</b> (the real task list the two build).</p><button class="tab" style="background:var(--ink);color:var(--bg);padding:12px 28px;font-weight:700;font-size:16px;margin-top:8px" data-a="next">Start the story →</button></div>`}
+function graphPanel(f){const e=f.t==="step"&&cs>=0?f.s.log[cs]:null,sn=(e?e.S:f.snap)||{},k=gt||(f.t==="step"?f.s.focus:"ada"),pv=e?e.pv:(f.t==="step"?f.prev:null);
+ const tb=["ada","linus","github"].map(r=>`<button class="${r}" role="tab" aria-selected="${r===k}" data-g="${r}">${r==="ada"?"🟣 Ada":r==="linus"?"🟢 Linus":"☁ GitHub"}</button>`).join("");
+ return `<div class="tabs2" role="tablist">${tb}</div><div style="font-size:12.5px;color:var(--mut);margin:0 0 6px">Commit graph of <b>${REPO[k]}</b> · newest on top · circle letter = author · white ring = merge${f.t==="step"&&f.s.focus!==k?` · <i>(this step happens on ${REPO[f.s.focus]})</i>`:""}</div><div class="hint">👆 <b>Click any commit (or 📦 stash)</b>: it tells you the exact command line that created it, how it travelled between the three repos, and the code it changed.${f.t==="step"?" <b>Click a command under the graph</b> to see where it lands.":""}</div><div class="gwrap">${drawGraph(sn[k],C,pv?(pv[k]||{o:[],g:[],r:[],h:null}):null,{sel})}</div>${f.t==="step"?changesBox(f,e):""}`}
+function storyView(f){
+ if(f.t==="welcome")return welcome();
+ if(f.t==="end")return `<div class="card big"><h1>🎉 You've followed the whole story</h1><p>Two authors, one project, every major git command. Revisit any step with the chapter buttons on top.</p><p><button class="tab" data-tab="ops">See all branching diagrams</button> <button class="tab" data-tab="cmds">Browse all commands</button></p></div>`;
+ const gp=`<aside class="graphp card">${graphPanel(f)}</aside>`;
+ if(f.t==="intro"){const c=f.ch;return `<div class="grid"><section class="script card"><div class="crumb">Chapter ${c.n} of 15</div><h1>${esc(c.title)}</h1><p style="margin:0 0 6px"><b>Cast:</b> ${inl(c.cast)}<br><b>New commands:</b> ${inl(c.learn)}</p><h3>The story</h3><div class="md">${md(c.story)}</div><h3>The idea, in plain English</h3><div class="md">${md(c.concept)}</div><p class="doc">📄 Written version of this chapter (in the zip): <a href="chapters/${String(c.n).padStart(2,"0")}-${c.slug}.md">chapters/${String(c.n).padStart(2,"0")}-${c.slug}.md</a></p><p style="color:var(--mut)">Press <b>Next</b>: ${c.steps.length} steps follow. The diagram on the right shows the repositories as they are <i>before</i> this chapter.</p></section>${gp}</div>`}
+ const s=f.s,w=WHO[s.who],ck=s.who,cwd=((s.cmds.match(/^cd\s+(.+)$/m)||[0,""])[1]).replace(/"/g,"").replace("$STORY/","sandbox/");
+ return `<div class="grid"><section class="script card"><div class="crumb">Chapter ${f.ch.n}: ${esc(f.ch.title)} · step ${f.i} of ${f.ch.steps.length}</div>
+ <div class="speak"><div class="av ${ck}">${w.i}</div><div><div class="who ${ck}">${w.n} · ${w.role}</div>${s.say?`<div class="bub ${ck}">“${esc(s.say)}”</div>`:""}</div></div>
+ <h2>${esc(s.title)}</h2>${s.text?`<div class="why md">${md(s.text)}</div>`:""}</section>
+ <section class="term"><div class="tbar ${ck}">${w.n}'s terminal <span>${esc(cwd)}</span><button data-a="copy">copy</button></div><pre class="cmd mono">${cmdHtml(s.cmds)}</pre>${segs(s)}<p class="doc">📄 Written version (in the zip): <a href="chapters/${String(f.ch.n).padStart(2,"0")}-${f.ch.slug}.md">chapters/${String(f.ch.n).padStart(2,"0")}-${f.ch.slug}.md</a></p></section>${gp}</div>`}
+function parseOp(t){const cs={},o=[],r=[],gh=[];let h=null;const [a,b]=t.split("|");a.split(",").forEach(x=>{const m=x.match(/^(\w+)(?::([\w+]*))?(?:@(\w))?(!)?$/);cs[m[1]]={h:"",a:m[3]||"?",s:m[1].replace(/\d/,"′"),p:m[2]?m[2].split("+"):[]};o.push(m[1]);if(m[4])gh.push(m[1])});
+ b.split(",").forEach(x=>{const [n,v]=x.split("=");if(n==="HEAD")h=v;else r.push([n.replace(/^[tr]\//,""),v,n[1]==="/"?n[0]:"b"])});
+ return{sn:{o,g:gh,r,h:h?[h,r.find(q=>q[0]===h)[1]]:null},cs}}
+const OPS=[["Branch","git switch -c feature","A branch is a sticky note on a commit. Creating one copies nothing.","B:A,A|main=B,HEAD=main","C:B@a,B:A,A|main=B,feature=C,HEAD=feature"],
+["Merge: fast-forward","git merge feature","main never moved, so git just slides the main label forward. No new commit.","D:C@a,C:B@a,B:A,A|main=B,feature=D,HEAD=main","D:C@a,C:B@a,B:A,A|main=D,feature=D,HEAD=main"],
+["Merge: three-way","git merge feature","Both sides moved. Git makes a merge commit with two parents (white ring).","C:A@a,B:A@l,A|main=B,feature=C,HEAD=main","M:B+C@l,C:A@a,B:A@l,A|main=M,feature=C,HEAD=main"],
+["Rebase","git switch feature && git rebase main","Replays your commits on a new base. New commits (E′, D′); the old ones are left behind, dashed.","E:D@a,D:A@a,C:B@l,B:A@l,A|main=C,feature=E,HEAD=feature","E2:D2@a,D2:C@a,C:B@l,B:A@l,E:D@a!,D:A@a!,A|main=C,feature=E2,HEAD=feature"],
+["Cherry-pick","git switch main && git cherry-pick F","Copies ONE commit's change here as a new commit. The author stays Linus (L).","F:D@l,D:A@l,B:A@a,A|main=B,feature=F,HEAD=main","F2:B@l,F:D@l,D:A@l,B:A@a,A|main=F2,feature=F,HEAD=main"],
+["Squash merge","git merge --squash feature && git commit","Three messy commits become ONE commit on main. The branch commits are not part of main's history.","P:O@a,O:N@a,N:A@a,A|main=A,feature=P,HEAD=main","S:A@a,P:O@a,O:N@a,N:A@a,A|main=S,feature=P,HEAD=main"],
+["Revert","git revert HEAD","For shared history: add a new commit that cancels an old one. Nothing is rewritten.","C:B@l,B:A@a,A|main=C,HEAD=main","R:C@a,C:B@l,B:A@a,A|main=R,HEAD=main"],
+["Reset --hard","git reset --hard HEAD~1","Moves the branch back and discards the work. The commit is orphaned (dashed), but the reflog remembers it.","C:B@a,B:A@a,A|main=C,HEAD=main","C:B@a!,B:A@a,A|main=B,HEAD=main"],
+["Delete a branch","git branch -d feature","A branch is only a label. Deleting it never deletes merged commits.","M:B+C@l,C:A@a,B:A@l,A|main=M,feature=C,HEAD=main","M:B+C@l,C:A@a,B:A@l,A|main=M,HEAD=main"],
+["Tag","git tag -a v1.0.0","A permanent name for one commit, such as a release.","C:B@l,B:A@a,A|main=C,HEAD=main","C:B@l,B:A@a,A|main=C,t/v1.0.0=C,HEAD=main"],
+["Fetch vs pull","git fetch   then   git pull","fetch only moves the dashed origin/main label. pull = fetch + merge, which also moves your branch.","C:A@l,B:A@a,A|main=B,r/origin/main=C,HEAD=main","M:B+C@a,C:A@l,B:A@a,A|main=M,r/origin/main=C,HEAD=main"]];
+function opsView(){return `<p class="md" style="max-width:760px">Every branching operation, <b>before → after</b>. Circle letter and color = who wrote the commit (<b style="color:var(--ada)">A</b>da purple, <b style="color:var(--lin)">L</b>inus green). Dashed = commits left behind. The same kind of diagram is drawn live, from real git, at every step in the Story tab.</p><div class="ops">${OPS.map(o=>{const x=parseOp(o[3]),y=parseOp(o[4]);return `<div class="card"><h2>${o[0]}</h2><code>${esc(o[1])}</code><p class="md">${esc(o[2])}</p><div class="ba"><div><h4>BEFORE</h4><div class="gwrap">${drawGraph(x.sn,x.cs,null,{rh:28,nohash:1,nocl:1})}</div></div><div><h4>AFTER</h4><div class="gwrap">${drawGraph(y.sn,Object.assign({},x.cs,y.cs),x.sn,{rh:28,nohash:1,nocl:1})}</div></div></div></div>`}).join("")}</div>`}
+function cmdsView(q){q=(q||"").toLowerCase();const jump=(n,i)=>F.findIndex(f=>f.t==="step"&&f.ch.n===n&&f.i===i);
+ const rows=D.lib.filter(c=>(c.sub+c.d+c.ex).toLowerCase().includes(q)).map(c=>`<tr><td><code>git ${c.sub}</code></td><td>${esc(c.d)}<br><code style="color:var(--mut);font-size:12px">${esc(c.ex)}</code></td><td><button data-j="${jump(c.n,c.i)}">▶ Ch ${c.n} · step ${c.i}</button></td></tr>`).join("");
+ const ex=D.extras.filter(c=>(c[0]+c[1]).toLowerCase().includes(q)).map(c=>`<tr><td><code>${esc(c[0])}</code></td><td colspan="2">${esc(c[1])}</td></tr>`).join("");
+ return `<div class="card"><h1>All git commands</h1><p class="md">Commands <b>demonstrated in the story</b> link to the exact step where they are used. The extras below are reference.</p><input class="q" id="q" placeholder="Search: cherry-pick, stash, rebase…" value="${esc(q)}"><table class="lib"><tr><th>Command</th><th>What it does</th><th>See it</th></tr>${rows}</table><h2 style="margin-top:18px">More commands (reference, not in the story)</h2><table class="lib">${ex}</table></div>`}
+function appView(){const live=location.port==="5173";
+ return `<div class="card"><h1>The demo app</h1><p class="md">This is the small task list that <b style="color:var(--ada)">Ada</b> (the screen) and <b style="color:var(--lin)">Linus</b> (the server and database) build while the story runs. It is the <i>thing being built</i>; the <b>Story</b> tab is how they build it with git.</p>
+ ${live?`<iframe src="/app" title="Demo app" style="width:100%;height:68vh;border:1px solid var(--line);border-radius:12px;background:var(--panel)"></iframe><p class="md">Also: <a href="/app" target="_blank">open it in its own tab</a> · <a href="http://localhost:8081" target="_blank">database viewer (Adminer)</a></p>`
+ :`<p class="md"><b>The live app is not running here.</b> To see it, start it from the project folder with <code>./up</code>, then open <code>http://localhost:5173</code> (this tutorial) and click this tab again. You do <b>not</b> need it to follow the story.</p>`}</div>`}
+/* ---------- app shell ---------- */
+function render(){const f=F[idx],app=document.getElementById("app");
+ document.querySelectorAll(".tab[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+ app.innerHTML=tab==="story"?storyView(f):tab==="ops"?opsView():tab==="app"?appView():cmdsView("");
+ const cp=document.querySelector(".cap");if(cp&&cs<0){const fc=cp.querySelector(".cc:not(.nc)");if(fc)cp.scrollTop=Math.max(0,fc.offsetTop-cp.offsetTop-34)}
+ document.getElementById("crumb").textContent=crumb(f);document.getElementById("st").textContent=`${idx} / ${F.length-1}`;
+ document.getElementById("prog").style.width=idx/(F.length-1)*100+"%";document.getElementById("nav").style.display=tab==="story"?"flex":"none";
+ const ch=document.getElementById("chap"),cur=f.ch?f.ch.n:0;ch.innerHTML=`<button data-j="0" class="${cur===0?"on":""}">Start</button>`+D.chapters.map(c=>`<button data-j="${F.findIndex(x=>x.t==="intro"&&x.ch===c)}" class="${c.n===cur?"on":c.n<cur?"done":""}" title="${esc(c.title)}">${c.n}</button>`).join("");
+ const on=ch.querySelector(".on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"});
+ const q=document.getElementById("q");if(q)q.oninput=e=>{const v=e.target.value;app.innerHTML=cmdsView(v);const n=document.getElementById("q");n.oninput=q.oninput;n.focus();n.setSelectionRange(v.length,v.length)}}
+function go(n,c,pid,sid){pick(null);idx=Math.max(0,Math.min(F.length-1,n));gt=null;cs=c===undefined?-1:c;tab="story";try{history.replaceState(null,"","#s"+idx)}catch(e){}
+ if(cs>=0){const f=F[idx];gt=bestRepo(f.s.log[cs],f.s.focus)}
+ render();window.scrollTo(0,0);if(pid!=null&&!isNaN(pid))pick(pid);if(sid!=null&&!isNaN(sid))pickS(sid)}
+document.addEventListener("click",e=>{const sp=e.target.closest("[data-s]");if(sp){pickS(+sp.dataset.s);return}const cb=e.target.closest("[data-cs]");if(cb){if(!cb.disabled)selCmd(+cb.dataset.cs);return}const cn=e.target.closest("[data-c]");if(cn){pick(+cn.dataset.c);return}const b=e.target.closest("button");if(!b)return;if(b.dataset.x){pick(null);return}const d=b.dataset;
+ if(d.tab){tab=d.tab;render();window.scrollTo(0,0)}else if(d.jk!==undefined){const t=FK[+d.jk];go(t[0],t[1],d.pid!==undefined?+d.pid:undefined,d.psid!==undefined?+d.psid:undefined)}else if(d.j!==undefined)go(+d.j);else if(d.g){gt=d.g;render()}
+ else if(d.a==="next")go(idx+1);else if(d.a==="prev")go(idx-1);
+ else if(d.a==="play"){if(timer){clearInterval(timer);timer=null;b.textContent="▶"}else{b.textContent="⏸";timer=setInterval(()=>{if(idx>=F.length-1){clearInterval(timer);timer=null;document.getElementById("play").textContent="▶"}else go(idx+1)},7000)}}
+ else if(d.a==="copy"){try{navigator.clipboard.writeText(F[idx].s.cmds).then(()=>b.textContent="copied",()=>b.textContent="select + copy")}catch(x){b.textContent="select + copy"}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")pick(null);if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("stp")){e.preventDefault();pickS(+e.target.dataset.s);return}if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.c&&e.target.classList.contains("row")){e.preventDefault();pick(+e.target.dataset.c);return}if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")go(idx+1);if(e.key==="ArrowLeft")go(idx-1)});
+const mm=location.hash.match(/^#s(\d+)$/);idx=mm?Math.min(+mm[1],F.length-1):0;render();
+</script>
+</body>
+</html>

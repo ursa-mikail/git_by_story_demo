@@ -1,0 +1,56 @@
+# Demo app for the git-story tutorial.  Start:  ./up   (or: make up)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tasks
+      POSTGRES_PASSWORD: tasks
+      POSTGRES_DB: tasks
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tasks -d tasks"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./app/backend
+    environment:
+      DATABASE_URL: postgres://tasks:tasks@postgres:5432/tasks?sslmode=disable
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    build: ./app/frontend
+    ports: ["5173:5173"]
+    volumes:
+      - ./story.html:/web/public/story.html:ro   # serves the interactive tutorial at http://localhost:5173/story.html
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5173/ >/dev/null || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  # Adminer = a web page for looking inside the Postgres database (tables, rows, SQL).
+  adminer:
+    image: adminer:4
+    ports: ["8081:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

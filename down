@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# One word: ./down  -> stops the containers (your data is kept).
+cd "$(dirname "$0")" && docker compose down && echo "stopped. (data kept; ./clean wipes it)"
